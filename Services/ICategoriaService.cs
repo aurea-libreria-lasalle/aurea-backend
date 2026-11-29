@@ -1,12 +1,15 @@
-using AureaApi.Models;
+using AureaApi.DTOs.Categorias;
 
 namespace AureaApi.Services;
 
+/// <summary>
+/// Contrato de negocio para la gestión de categorías de libros.
+/// </summary>
 public interface ICategoriaService
 {
-    List<Categoria> ObtenerTodos();
-    Categoria? ObtenerPorId(int id);
-    Categoria Agregar(Categoria nuevo);
-    bool Actualizar(int id, Categoria categoria);
-    bool Eliminar(int id);
+    Task<List<CategoriaDto>> ObtenerTodasAsync(bool incluirInactivas = false, CancellationToken ct = default);
+    Task<CategoriaDto?> ObtenerPorIdAsync(int id, CancellationToken ct = default);
+    Task<CategoriaDto> CrearAsync(CrearCategoriaDto dto, CancellationToken ct = default);
+    Task<CategoriaDto> ActualizarAsync(int id, ActualizarCategoriaDto dto, CancellationToken ct = default);
+    Task DesactivarAsync(int id, CancellationToken ct = default);
 }
