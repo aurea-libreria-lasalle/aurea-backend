@@ -4,9 +4,9 @@ namespace AureaApi.Repositories;
 
 public interface ICategoriaRepository
 {
-    List<Categoria> ObtenerTodos();
-    Categoria? ObtenerPorId(int id);
-    Categoria Agregar(Categoria nuevo);
-    bool Actualizar(int id, Categoria categoria);
-    bool Eliminar(int id);
+    Task<List<Categoria>> ObtenerTodasAsync(bool incluirInactivas, CancellationToken ct = default);
+    Task<Categoria?> ObtenerPorIdAsync(int id, CancellationToken ct = default);
+    Task<bool> ExisteNombreAsync(string nombre, int? excluirId = null, CancellationToken ct = default);
+    Task AgregarAsync(Categoria categoria, CancellationToken ct = default);
+    Task GuardarCambiosAsync(CancellationToken ct = default);
 }

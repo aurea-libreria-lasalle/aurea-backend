@@ -1,5 +1,6 @@
 using AureaApi.Data;
 using AureaApi.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace AureaApi.Repositories;
 
@@ -12,48 +13,36 @@ public class CategoriaSQLRepository : ICategoriaRepository
         _context = context;
     }
 
-    public List<Categoria> ObtenerTodos()
+    public async Task<List<Categoria>> ObtenerTodasAsync(bool incluirInactivas, CancellationToken ct = default)
     {
-        return _context.Categorias.ToList();
+        var consulta = _context.Categorias.AsQueryable();
+
+        if(!incluirInactivas)
+            consulta = consulta.Where(c => c.Activa);
+
+        return await consulta.OrderBy(c => c.Nombre).ToListAsync(ct);
     }
 
-    public Categoria? ObtenerPorId(int id)
+    public async Task<Categoria?> ObtenerPorIdAsync(int id, CancellationToken ct = default)
     {
-        return _context.Categorias.Find(id);
+        return await _context.Categorias.FindAsync([id], ct);
     }
 
-    public Categoria Agregar(Categoria categoria)
+    public async Task<bool> ExisteNombreAsync(string nombre, int? excluirId = null, CancellationToken ct = default)
+    {
+        // SQL Server compara sin distinguir mayúsculas, así que "Aventura" y "aventura" cuentan como repetidas
+        return await _context.Categorias
+            .AnyAsync(c => c.Nombre == nombre && c.Id != excluirId, ct);
+    }
+
+    public async Task AgregarAsync(Categoria categoria, CancellationToken ct = default)
     {
         categoria.Id = 0; // Asegurarse de que el Id sea 0 para que se genere automáticamente
-
-        _context.Categorias.Add(categoria);
-        _context.SaveChanges();
-
-        return categoria;
+        await _context.Categorias.AddAsync(categoria, ct);
     }
 
-    public bool Actualizar(int id, Categoria categoria)
+    public async Task GuardarCambiosAsync(CancellationToken ct = default)
     {
-        var actual = _context.Categorias.Find(id);
-        if(actual == null)
-            return false;
-
-        actual.Nombre = categoria.Nombre;
-        actual.Descripcion = categoria.Descripcion;
-        actual.Activa = categoria.Activa;
-
-        _context.SaveChanges();
-        return true;
-    }
-
-    public bool Eliminar(int id)
-    {
-        var categoriaEncontrado = _context.Categorias.Find(id);
-        if(categoriaEncontrado == null)
-            return false;
-
-        _context.Categorias.Remove(categoriaEncontrado);
-        _context.SaveChanges();
-        return true;
+        await _context.SaveChangesAsync(ct);
     }
 }

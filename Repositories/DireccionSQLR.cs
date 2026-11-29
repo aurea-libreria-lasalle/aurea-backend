@@ -1,5 +1,6 @@
 using AureaApi.Data;
 using AureaApi.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace AureaApi.Repositories;
 
@@ -12,55 +13,40 @@ public class DireccionSQLRepository : IDireccionRepository
         _context = context;
     }
 
-    public List<Direccion> ObtenerTodos()
+    public async Task<List<Direccion>> ObtenerPorUsuarioAsync(int usuarioId, CancellationToken ct = default)
     {
-        return _context.Direcciones.ToList();
+        return await _context.Direcciones
+            .Where(d => d.UsuarioId == usuarioId)
+            .OrderByDescending(d => d.Predeterminada)
+            .ThenBy(d => d.Id)
+            .ToListAsync(ct);
     }
 
-    public Direccion? ObtenerPorId(int id)
+    // Propiedad del recurso: solo encuentra la dirección si es del usuario del token
+    public async Task<Direccion?> ObtenerPorIdAsync(int usuarioId, int id, CancellationToken ct = default)
     {
-        return _context.Direcciones.Find(id);
+        return await _context.Direcciones
+            .FirstOrDefaultAsync(d => d.Id == id && d.UsuarioId == usuarioId, ct);
     }
 
-    public Direccion Agregar(Direccion direccion)
+    public async Task<bool> TienePedidosAsync(int id, CancellationToken ct = default)
+    {
+        return await _context.Pedidos.AnyAsync(p => p.DireccionId == id, ct);
+    }
+
+    public async Task AgregarAsync(Direccion direccion, CancellationToken ct = default)
     {
         direccion.Id = 0; // Asegurarse de que el Id sea 0 para que se genere automáticamente
-
-        _context.Direcciones.Add(direccion);
-        _context.SaveChanges();
-
-        return direccion;
+        await _context.Direcciones.AddAsync(direccion, ct);
     }
 
-    public bool Actualizar(int id, Direccion direccion)
+    public void Eliminar(Direccion direccion)
     {
-        var actual = _context.Direcciones.Find(id);
-        if(actual == null)
-            return false;
-
-        actual.UsuarioId = direccion.UsuarioId;
-        actual.Calle = direccion.Calle;
-        actual.NumeroExterior = direccion.NumeroExterior;
-        actual.NumeroInterior = direccion.NumeroInterior;
-        actual.Colonia = direccion.Colonia;
-        actual.Ciudad = direccion.Ciudad;
-        actual.Estado = direccion.Estado;
-        actual.CodigoPostal = direccion.CodigoPostal;
-        actual.Referencias = direccion.Referencias;
-        actual.Predeterminada = direccion.Predeterminada;
-
-        _context.SaveChanges();
-        return true;
+        _context.Direcciones.Remove(direccion);
     }
 
-    public bool Eliminar(int id)
+    public async Task GuardarCambiosAsync(CancellationToken ct = default)
     {
-        var direccionEncontrado = _context.Direcciones.Find(id);
-        if(direccionEncontrado == null)
-            return false;
-
-        _context.Direcciones.Remove(direccionEncontrado);
-        _context.SaveChanges();
-        return true;
+        await _context.SaveChangesAsync(ct);
     }
 }

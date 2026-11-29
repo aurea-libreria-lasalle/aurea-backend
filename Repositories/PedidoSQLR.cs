@@ -1,5 +1,7 @@
 using AureaApi.Data;
 using AureaApi.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AureaApi.Repositories;
 
@@ -12,54 +14,63 @@ public class PedidoSQLRepository : IPedidoRepository
         _context = context;
     }
 
-    public List<Pedido> ObtenerTodos()
+    public async Task<List<Pedido>> ObtenerPorUsuarioAsync(int usuarioId, CancellationToken ct = default)
     {
-        return _context.Pedidos.ToList();
+        return await _context.Pedidos
+            .Where(p => p.UsuarioId == usuarioId)
+            .OrderByDescending(p => p.Fecha)
+            .ToListAsync(ct);
     }
 
-    public Pedido? ObtenerPorId(int id)
+    public async Task<Pedido?> ObtenerPorIdAsync(int id, CancellationToken ct = default)
     {
-        return _context.Pedidos.Find(id);
+        return await _context.Pedidos.FindAsync([id], ct);
     }
 
-    public Pedido Agregar(Pedido pedido)
+    // Propiedad del recurso: un pedido ajeno se comporta como si no existiera (404)
+    public async Task<Pedido?> ObtenerPorIdYUsuarioAsync(int usuarioId, int id, CancellationToken ct = default)
+    {
+        return await _context.Pedidos
+            .FirstOrDefaultAsync(p => p.Id == id && p.UsuarioId == usuarioId, ct);
+    }
+
+    public async Task<List<Pedido>> ObtenerTodosAsync(EstadoPedido? estado, CancellationToken ct = default)
+    {
+        var consulta = _context.Pedidos.AsQueryable();
+
+        if(estado.HasValue)
+            consulta = consulta.Where(p => p.Estado == estado.Value);
+
+        return await consulta.OrderByDescending(p => p.Fecha).ToListAsync(ct);
+    }
+
+    public async Task<List<DetallePedido>> ObtenerDetallesAsync(IEnumerable<int> pedidoIds, CancellationToken ct = default)
+    {
+        var ids = pedidoIds.Distinct().ToList();
+        return await _context.DetallesPedido
+            .Where(d => ids.Contains(d.PedidoId))
+            .OrderBy(d => d.Id)
+            .ToListAsync(ct);
+    }
+
+    public async Task AgregarAsync(Pedido pedido, CancellationToken ct = default)
     {
         pedido.Id = 0; // Asegurarse de que el Id sea 0 para que se genere automáticamente
-
-        _context.Pedidos.Add(pedido);
-        _context.SaveChanges();
-
-        return pedido;
+        await _context.Pedidos.AddAsync(pedido, ct);
     }
 
-    public bool Actualizar(int id, Pedido pedido)
+    public async Task AgregarDetallesAsync(IEnumerable<DetallePedido> detalles, CancellationToken ct = default)
     {
-        var actual = _context.Pedidos.Find(id);
-        if(actual == null)
-            return false;
-
-        actual.Folio = pedido.Folio;
-        actual.UsuarioId = pedido.UsuarioId;
-        actual.DireccionId = pedido.DireccionId;
-        actual.Fecha = pedido.Fecha;
-        actual.Subtotal = pedido.Subtotal;
-        actual.CostoEnvio = pedido.CostoEnvio;
-        actual.Total = pedido.Total;
-        actual.MetodoPago = pedido.MetodoPago;
-        actual.Estado = pedido.Estado;
-
-        _context.SaveChanges();
-        return true;
+        await _context.DetallesPedido.AddRangeAsync(detalles, ct);
     }
 
-    public bool Eliminar(int id)
+    public async Task GuardarCambiosAsync(CancellationToken ct = default)
     {
-        var pedidoEncontrado = _context.Pedidos.Find(id);
-        if(pedidoEncontrado == null)
-            return false;
+        await _context.SaveChangesAsync(ct);
+    }
 
-        _context.Pedidos.Remove(pedidoEncontrado);
-        _context.SaveChanges();
-        return true;
+    public async Task<IDbContextTransaction> IniciarTransaccionAsync(CancellationToken ct = default)
+    {
+        return await _context.Database.BeginTransactionAsync(ct);
     }
 }

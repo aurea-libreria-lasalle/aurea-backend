@@ -1,8 +1,11 @@
+using AureaApi.DTOs.Categorias;
 using AureaApi.Models;
 using AureaApi.Repositories;
 
 namespace AureaApi.Services;
 
+// Errores de negocio (los traduce BusinessExceptionFilter):
+// ArgumentException → 400, KeyNotFoundException → 404, InvalidOperationException → 409
 public class CategoriaService : ICategoriaService
 {
     private readonly ICategoriaRepository _repository;
@@ -12,41 +15,78 @@ public class CategoriaService : ICategoriaService
         _repository = repository;
     }
 
-    private static void Validar(Categoria categoria)
+    public async Task<List<CategoriaDto>> ObtenerTodasAsync(bool incluirInactivas = false, CancellationToken ct = default)
     {
-        if(string.IsNullOrWhiteSpace(categoria.Nombre))
-            throw new ArgumentException("Nombre obligatorio");
+        var categorias = await _repository.ObtenerTodasAsync(incluirInactivas, ct);
+        return categorias.Select(ADto).ToList();
     }
 
-    public List<Categoria> ObtenerTodos()
+    public async Task<CategoriaDto?> ObtenerPorIdAsync(int id, CancellationToken ct = default)
     {
-        return _repository.ObtenerTodos();
+        var categoria = await _repository.ObtenerPorIdAsync(id, ct);
+        return categoria == null ? null : ADto(categoria);
     }
 
-    public Categoria? ObtenerPorId(int id)
+    public async Task<CategoriaDto> CrearAsync(CrearCategoriaDto dto, CancellationToken ct = default)
     {
-        return _repository.ObtenerPorId(id);
+        var nombre = Validar(dto.Nombre);
+
+        if(await _repository.ExisteNombreAsync(nombre, null, ct))
+            throw new InvalidOperationException($"Ya existe una categoría llamada \"{nombre}\".");
+
+        var categoria = new Categoria
+        {
+            Nombre = nombre,
+            Descripcion = dto.Descripcion.Trim(),
+            Activa = true
+        };
+
+        await _repository.AgregarAsync(categoria, ct);
+        await _repository.GuardarCambiosAsync(ct);
+        return ADto(categoria);
     }
 
-    public Categoria Agregar(Categoria nuevo)
+    public async Task<CategoriaDto> ActualizarAsync(int id, ActualizarCategoriaDto dto, CancellationToken ct = default)
     {
-        Validar(nuevo);
-        return _repository.Agregar(nuevo);
+        var categoria = await _repository.ObtenerPorIdAsync(id, ct)
+            ?? throw new KeyNotFoundException($"No se encontró la categoría con Id {id}.");
+
+        var nombre = Validar(dto.Nombre);
+
+        if(await _repository.ExisteNombreAsync(nombre, id, ct))
+            throw new InvalidOperationException($"Ya existe una categoría llamada \"{nombre}\".");
+
+        categoria.Nombre = nombre;
+        categoria.Descripcion = dto.Descripcion.Trim();
+        categoria.Activa = dto.Activa;
+
+        await _repository.GuardarCambiosAsync(ct);
+        return ADto(categoria);
     }
 
-    public bool Actualizar(int id, Categoria actualizado)
+    // No se borra: se desactiva para no romper los productos que la usan
+    public async Task DesactivarAsync(int id, CancellationToken ct = default)
     {
-        Validar(actualizado);
-        return _repository.Actualizar(id, actualizado);
+        var categoria = await _repository.ObtenerPorIdAsync(id, ct)
+            ?? throw new KeyNotFoundException($"No se encontró la categoría con Id {id}.");
+
+        categoria.Activa = false;
+        await _repository.GuardarCambiosAsync(ct);
     }
 
-    public bool Eliminar(int id)
+    private static string Validar(string nombre)
     {
-        var categoria = _repository.ObtenerPorId(id);
+        if(string.IsNullOrWhiteSpace(nombre))
+            throw new ArgumentException("El nombre de la categoría es obligatorio.");
 
-        if(categoria == null)
-            return false;
-
-        return _repository.Eliminar(id);
+        return nombre.Trim();
     }
+
+    private static CategoriaDto ADto(Categoria categoria) => new()
+    {
+        Id = categoria.Id,
+        Nombre = categoria.Nombre,
+        Descripcion = categoria.Descripcion,
+        Activa = categoria.Activa
+    };
 }
