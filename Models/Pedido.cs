@@ -1,4 +1,4 @@
-namespace AureaAPi.Models;
+namespace AureaApi.Models;
 
 public enum MetodoPago{
     TarjetaCredito,
@@ -14,9 +14,9 @@ public class Pedido
     public int UsuarioId{ get; set; }
     public int DireccionId{ get; set; }
     public DateOnly Fecha{ get; set; }
-    public float Subtotal{ get; set; }
-    public float CostoEnvio{ get; set; }
-    public float Total{ get; set; }
+    public decimal Subtotal{ get; set; }
+    public decimal CostoEnvio{ get; set; }
+    public decimal Total{ get; set; }
     public MetodoPago MetodoPago{ get; set; }
     public bool Estado{ get; set; }
     
