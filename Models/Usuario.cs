@@ -1,4 +1,4 @@
-namespace AureaAPi.Models;
+namespace AureaApi.Models;
 
 public class Usuario
 {
@@ -7,7 +7,7 @@ public class Usuario
     public string Apellidos{ get; set; } = "";
     public string Email { get; set; } = "";
     public string PasswordHash { get; set; } = "";
-    public int Telefono { get; set; }
+    public string Telefono { get; set; } = "";
     public string Rol { get; set; } = "";
     public DateOnly FechaRegistro { get; set; } 
     public bool Activo { get; set; }
