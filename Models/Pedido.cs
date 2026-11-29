@@ -1,9 +1,9 @@
 namespace AureaApi.Models;
 
 public enum MetodoPago{
-    TarjetaCredito,
-    TarjetaDebito,
-    Transferencia    
+    Tarjeta,
+    Transferencia,
+    ContraEntrega    
 }
 
 public class Pedido
