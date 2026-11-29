@@ -1,5 +1,6 @@
 using AureaApi.Data;
 using AureaApi.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace AureaApi.Repositories;
 
@@ -12,47 +13,56 @@ public class CarritoSQLRepository : ICarritoRepository
         _context = context;
     }
 
-    public List<Carrito> ObtenerTodos()
+    public async Task<Carrito?> ObtenerPorUsuarioAsync(int usuarioId, CancellationToken ct = default)
     {
-        return _context.Carritos.ToList();
+        return await _context.Carritos.FirstOrDefaultAsync(c => c.UsuarioId == usuarioId, ct);
     }
 
-    public Carrito? ObtenerPorId(int id)
+    public async Task<List<DetalleCarrito>> ObtenerDetallesAsync(int carritoId, CancellationToken ct = default)
     {
-        return _context.Carritos.Find(id);
+        return await _context.DetallesCarrito
+            .Where(d => d.CarritoId == carritoId)
+            .OrderBy(d => d.Id)
+            .ToListAsync(ct);
     }
 
-    public Carrito Agregar(Carrito carrito)
+    // Solo encuentra el renglón si pertenece al carrito indicado (el del usuario del token)
+    public async Task<DetalleCarrito?> ObtenerDetalleAsync(int carritoId, int detalleId, CancellationToken ct = default)
+    {
+        return await _context.DetallesCarrito
+            .FirstOrDefaultAsync(d => d.Id == detalleId && d.CarritoId == carritoId, ct);
+    }
+
+    public async Task<DetalleCarrito?> ObtenerDetallePorProductoAsync(int carritoId, int productoId, CancellationToken ct = default)
+    {
+        return await _context.DetallesCarrito
+            .FirstOrDefaultAsync(d => d.CarritoId == carritoId && d.ProductoId == productoId, ct);
+    }
+
+    public async Task AgregarAsync(Carrito carrito, CancellationToken ct = default)
     {
         carrito.Id = 0; // Asegurarse de que el Id sea 0 para que se genere automáticamente
-
-        _context.Carritos.Add(carrito);
-        _context.SaveChanges();
-
-        return carrito;
+        await _context.Carritos.AddAsync(carrito, ct);
     }
 
-    public bool Actualizar(int id, Carrito carrito)
+    public async Task AgregarDetalleAsync(DetalleCarrito detalle, CancellationToken ct = default)
     {
-        var actual = _context.Carritos.Find(id);
-        if(actual == null)
-            return false;
-
-        actual.UsuarioId = carrito.UsuarioId;
-        actual.FechaActualizacion = carrito.FechaActualizacion;
-
-        _context.SaveChanges();
-        return true;
+        detalle.Id = 0;
+        await _context.DetallesCarrito.AddAsync(detalle, ct);
     }
 
-    public bool Eliminar(int id)
+    public void EliminarDetalle(DetalleCarrito detalle)
     {
-        var carritoEncontrado = _context.Carritos.Find(id);
-        if(carritoEncontrado == null)
-            return false;
+        _context.DetallesCarrito.Remove(detalle);
+    }
 
-        _context.Carritos.Remove(carritoEncontrado);
-        _context.SaveChanges();
-        return true;
+    public void EliminarDetalles(IEnumerable<DetalleCarrito> detalles)
+    {
+        _context.DetallesCarrito.RemoveRange(detalles);
+    }
+
+    public async Task GuardarCambiosAsync(CancellationToken ct = default)
+    {
+        await _context.SaveChangesAsync(ct);
     }
 }

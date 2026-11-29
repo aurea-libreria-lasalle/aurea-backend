@@ -4,9 +4,10 @@ namespace AureaApi.Repositories;
 
 public interface IProductoRepository
 {
-    List<Producto> ObtenerTodos();
-    Producto? ObtenerPorId(int id);
-    Producto Agregar(Producto nuevo);
-    bool Actualizar(int id, Producto producto);
-    bool Eliminar(int id);
+    Task<List<Producto>> ObtenerTodosAsync(int? categoriaId, string? buscar, bool incluirInactivos, CancellationToken ct = default);
+    Task<Producto?> ObtenerPorIdAsync(int id, CancellationToken ct = default);
+    Task<List<Producto>> ObtenerPorIdsAsync(IEnumerable<int> ids, CancellationToken ct = default);
+    Task<List<Producto>> ObtenerStockBajoAsync(int umbral, CancellationToken ct = default);
+    Task AgregarAsync(Producto producto, CancellationToken ct = default);
+    Task GuardarCambiosAsync(CancellationToken ct = default);
 }

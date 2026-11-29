@@ -1,5 +1,6 @@
 using AureaApi.Data;
 using AureaApi.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace AureaApi.Repositories;
 
@@ -12,53 +13,52 @@ public class ProductoSQLRepository : IProductoRepository
         _context = context;
     }
 
-    public List<Producto> ObtenerTodos()
+    public async Task<List<Producto>> ObtenerTodosAsync(int? categoriaId, string? buscar, bool incluirInactivos, CancellationToken ct = default)
     {
-        return _context.Productos.ToList();
+        var consulta = _context.Productos.AsQueryable();
+
+        if(!incluirInactivos)
+            consulta = consulta.Where(p => p.Activo);
+
+        if(categoriaId.HasValue)
+            consulta = consulta.Where(p => p.CategoriaId == categoriaId.Value);
+
+        if(!string.IsNullOrWhiteSpace(buscar))
+        {
+            var texto = buscar.Trim();
+            consulta = consulta.Where(p => p.Nombre.Contains(texto) || p.Descripcion.Contains(texto));
+        }
+
+        return await consulta.OrderBy(p => p.Nombre).ToListAsync(ct);
     }
 
-    public Producto? ObtenerPorId(int id)
+    public async Task<Producto?> ObtenerPorIdAsync(int id, CancellationToken ct = default)
     {
-        return _context.Productos.Find(id);
+        return await _context.Productos.FindAsync([id], ct);
     }
 
-    public Producto Agregar(Producto producto)
+    public async Task<List<Producto>> ObtenerPorIdsAsync(IEnumerable<int> ids, CancellationToken ct = default)
+    {
+        var lista = ids.Distinct().ToList();
+        return await _context.Productos.Where(p => lista.Contains(p.Id)).ToListAsync(ct);
+    }
+
+    public async Task<List<Producto>> ObtenerStockBajoAsync(int umbral, CancellationToken ct = default)
+    {
+        return await _context.Productos
+            .Where(p => p.Activo && p.Stock <= umbral)
+            .OrderBy(p => p.Stock)
+            .ToListAsync(ct);
+    }
+
+    public async Task AgregarAsync(Producto producto, CancellationToken ct = default)
     {
         producto.Id = 0; // Asegurarse de que el Id sea 0 para que se genere automáticamente
-
-        _context.Productos.Add(producto);
-        _context.SaveChanges();
-
-        return producto;
+        await _context.Productos.AddAsync(producto, ct);
     }
 
-    public bool Actualizar(int id, Producto producto)
+    public async Task GuardarCambiosAsync(CancellationToken ct = default)
     {
-        var actual = _context.Productos.Find(id);
-        if(actual == null)
-            return false;
-
-        actual.Nombre = producto.Nombre;
-        actual.Descripcion = producto.Descripcion;
-        actual.Precio = producto.Precio;
-        actual.Stock = producto.Stock;
-        actual.ImagenUrl = producto.ImagenUrl;
-        actual.CategoriaId = producto.CategoriaId;
-        actual.Activo = producto.Activo;
-        actual.FechaAlta = producto.FechaAlta;
-
-        _context.SaveChanges();
-        return true;
-    }
-
-    public bool Eliminar(int id)
-    {
-        var productoEncontrado = _context.Productos.Find(id);
-        if(productoEncontrado == null)
-            return false;
-
-        _context.Productos.Remove(productoEncontrado);
-        _context.SaveChanges();
-        return true;
+        await _context.SaveChangesAsync(ct);
     }
 }
