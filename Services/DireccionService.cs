@@ -20,8 +20,8 @@ public class DireccionService : IDireccionService
         if(string.IsNullOrWhiteSpace(direccion.Calle))
             throw new ArgumentException("Calle obligatoria");
 
-        if(direccion.NumExterior <= 0)
-            throw new ArgumentException("Número exterior no válido");
+        if(string.IsNullOrWhiteSpace(direccion.NumeroExterior))
+            throw new ArgumentException("Número exterior obligatorio");
 
         if(string.IsNullOrWhiteSpace(direccion.Colonia))
             throw new ArgumentException("Colonia obligatoria");

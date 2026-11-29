@@ -5,8 +5,8 @@ public class Direccion
     public int Id{ get; set; }
     public int UsuarioId{ get; set; }
     public string Calle{ get; set; } = "";
-    public int NumExterior{ get; set; }
-    public string NumInterior{ get; set; } = "";
+    public string NumeroExterior{ get; set; } = "";
+    public string NumeroInterior{ get; set; } = "";
     public string Colonia{ get; set; } = "";
     public string Ciudad{ get; set; } = "";
     public string Estado{ get; set; } = "";

@@ -43,7 +43,7 @@ public class PedidoService : IPedidoService
     public Pedido Agregar(Pedido nuevo)
     {
         Validar(nuevo);
-        nuevo.Fecha = DateOnly.FromDateTime(DateTime.UtcNow);
+        nuevo.Fecha = DateTime.UtcNow;
         return _repository.Agregar(nuevo);
     }
 

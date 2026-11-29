@@ -38,7 +38,6 @@ public class PedidoSQLRepository : IPedidoRepository
         if(actual == null)
             return false;
 
-        actual.Nombre = pedido.Nombre;
         actual.Folio = pedido.Folio;
         actual.UsuarioId = pedido.UsuarioId;
         actual.DireccionId = pedido.DireccionId;

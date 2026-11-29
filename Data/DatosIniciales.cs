@@ -16,7 +16,7 @@ public static class DatosIniciales
             Apellidos = "Áurea",
             Email = "admin@aurea.local",
             PasswordHash = "AQAAAAIAAYagAAAAEHJMKiDbgRTmN4BKsFsrrv5cLzGXeh+vsKLe4lHHOL65U/tqkQvlrD1Rv8oDVgTGkw==",
-            Rol = "Administrador",
+            Rol = Rol.Administrador,
             FechaRegistro = fecha,
             Activo = true
         });

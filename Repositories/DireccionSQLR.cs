@@ -40,8 +40,8 @@ public class DireccionSQLRepository : IDireccionRepository
 
         actual.UsuarioId = direccion.UsuarioId;
         actual.Calle = direccion.Calle;
-        actual.NumExterior = direccion.NumExterior;
-        actual.NumInterior = direccion.NumInterior;
+        actual.NumeroExterior = direccion.NumeroExterior;
+        actual.NumeroInterior = direccion.NumeroInterior;
         actual.Colonia = direccion.Colonia;
         actual.Ciudad = direccion.Ciudad;
         actual.Estado = direccion.Estado;

@@ -29,7 +29,7 @@ public class AppDbContext : DbContext
         builder.Entity<Usuario>(usuario =>
         {
             usuario.HasIndex(x => x.Email).IsUnique();
-            usuario.Property(x => x.Rol).HasDefaultValue("Cliente");
+            usuario.Property(x => x.Rol).HasConversion<string>().HasDefaultValue(Rol.Cliente);
         });
 
         builder.Entity<Categoria>().HasMany<Producto>()
@@ -64,6 +64,7 @@ public class AppDbContext : DbContext
         {
             pedido.HasIndex(x => x.Folio).IsUnique();
             pedido.Property(x => x.MetodoPago).HasConversion<string>();
+            pedido.Property(x => x.Estado).HasConversion<string>();
             pedido.HasMany<DetallePedido>().WithOne()
                 .HasForeignKey(x => x.PedidoId).OnDelete(DeleteBehavior.Cascade);
         });
