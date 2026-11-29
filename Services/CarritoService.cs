@@ -31,7 +31,7 @@ public class CarritoService : ICarritoService
     public Carrito Agregar(Carrito nuevo)
     {
         Validar(nuevo);
-        nuevo.FechaActualizacion = DateOnly.FromDateTime(DateTime.UtcNow);
+        nuevo.FechaActualizacion = DateTime.UtcNow;
         return _repository.Agregar(nuevo);
     }
 
@@ -45,7 +45,7 @@ public class CarritoService : ICarritoService
 
         // Campos que no se cambian al actualizar: se conservan los guardados
         actualizado.UsuarioId = actual.UsuarioId;
-        actualizado.FechaActualizacion = DateOnly.FromDateTime(DateTime.UtcNow);
+        actualizado.FechaActualizacion = DateTime.UtcNow;
 
         return _repository.Actualizar(id, actualizado);
     }

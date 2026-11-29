@@ -23,8 +23,8 @@ public class UsuarioService : IUsuarioService
         if(string.IsNullOrWhiteSpace(usuario.Email) || !usuario.Email.Contains('@'))
             throw new ArgumentException("Email no válido");
 
-        if(string.IsNullOrWhiteSpace(usuario.Rol))
-            throw new ArgumentException("Rol obligatorio");
+        if(!Enum.IsDefined(usuario.Rol))
+            throw new ArgumentException("Rol no válido");
     }
 
     public List<Usuario> ObtenerTodos()
