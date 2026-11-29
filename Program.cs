@@ -1,7 +1,9 @@
 using AureaApi.Data;
 using AureaApi.Filters;
+using AureaApi.Models;
 using AureaApi.Repositories;
 using AureaApi.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,19 +20,24 @@ builder.Services.AddOpenApi();
 
 // Repositories (datos) y Services (reglas). Scoped: uno por petición, igual que el AppDbContext,
 // así todos comparten la misma conexión y la transacción del checkout los cubre a todos
-builder.Services.AddScoped<ICategoriaRepository, CategoriaSQLRepository>();
-builder.Services.AddScoped<IProductoRepository, ProductoSQLRepository>();
-builder.Services.AddScoped<IDireccionRepository, DireccionSQLRepository>();
-builder.Services.AddScoped<ICarritoRepository, CarritoSQLRepository>();
-builder.Services.AddScoped<IPedidoRepository, PedidoSQLRepository>();
-builder.Services.AddScoped<IUsuarioRepository, UsuarioSQLRepository>();
+builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
+builder.Services.AddScoped<IDireccionRepository, DireccionRepository>();
+builder.Services.AddScoped<ICarritoRepository, CarritoRepository>();
+builder.Services.AddScoped<IPedidoRepository, PedidoRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<IDireccionService, DireccionService>();
 builder.Services.AddScoped<ICarritoService, CarritoService>();
 builder.Services.AddScoped<IPedidoService, PedidoService>();
-// IAuthService se registra cuando exista AuthService (parte B4: hash de contraseñas y JWT)
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
+// AuthService ya existe, pero necesita ITokenService, que implementa B4 junto con la configuración de JWT.
+// Cuando exista TokenService, B4 agrega estas dos líneas (sin TokenService la app no arranca en Development):
+// builder.Services.AddScoped<ITokenService, TokenService>();
+// builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 

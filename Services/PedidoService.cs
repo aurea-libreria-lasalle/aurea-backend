@@ -123,9 +123,14 @@ public class PedidoService : IPedidoService
 
             await _repository.AgregarDetallesAsync(detallesPedido, ct);
 
-            // 4. Confirmar: descontar stock y vaciar el carrito
+            // 4. Confirmar: descontar stock (de forma atómica) y vaciar el carrito
             foreach(var detalle in detallesCarrito)
-                productos[detalle.ProductoId].Stock -= detalle.Cantidad;
+            {
+                var descontado = await _productoRepository.DescontarStockAsync(detalle.ProductoId, detalle.Cantidad, ct);
+                if(!descontado)
+                    throw new InvalidOperationException(
+                        $"Stock insuficiente de \"{productos[detalle.ProductoId].Nombre}\": otra compra se llevó las últimas piezas.");
+            }
 
             _carritoRepository.EliminarDetalles(detallesCarrito);
             carrito!.FechaActualizacion = DateTime.UtcNow;
