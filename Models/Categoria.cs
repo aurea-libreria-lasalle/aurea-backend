@@ -1,4 +1,4 @@
-namespace AureaAPi.Models;
+namespace AureaApi.Models;
 
 public class Categoria
 {

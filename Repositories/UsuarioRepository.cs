@@ -1,12 +1,12 @@
-using AureaAPi.Models;
+using AureaApi.Models;
 
-namespace AureaAPi.Repositories;
+namespace AureaApi.Repositories;
 
 public interface IUsuarioRepository
 {
-    List<Mision> ObtenerTodas();
-    Mision? ObtenerPorId(int id);
-    Mision Agregar(Mision nueva);
-    bool Actualizar(int id, Mision mision);
+    List<Usuario> ObtenerTodos();
+    Usuario? ObtenerPorId(int id);
+    Usuario Agregar(Usuario nuevo);
+    bool Actualizar(int id, Usuario usuario);
     bool Eliminar(int id);
 }
