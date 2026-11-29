@@ -1,4 +1,6 @@
-public class Categoria
+namespace AureaAPi.Models;
+
+public class Direccion
 {
     public int Id{ get; set; }
     public int UsuarioId{ get; set; }
