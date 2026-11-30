@@ -8,7 +8,7 @@ public class Usuario
     public string Email { get; set; } = "";
     public string PasswordHash { get; set; } = "";
     public string Telefono { get; set; } = "";
-    public string Rol { get; set; } = "";
+    public Rol Rol { get; set; } = Rol.Cliente;
     public DateOnly FechaRegistro { get; set; } 
     public bool Activo { get; set; }
 }
