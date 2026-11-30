@@ -39,8 +39,8 @@ builder.Services.AddScoped<IPedidoService, PedidoService>();
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 // AuthService ya existe, pero necesita ITokenService (B4). Se activan cuando exista TokenService:
-// builder.Services.AddScoped<ITokenService, TokenService>();
-// builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 //CORS
 builder.Services.AddCors(opciones =>
