@@ -310,7 +310,7 @@ namespace AureaApi.Migrations
                             CategoriaId = 1,
                             Descripcion = "Un hidalgo sale a recorrer La Mancha junto a Sancho Panza.",
                             FechaAlta = new DateOnly(2026, 11, 29),
-                            ImagenUrl = "",
+                            ImagenUrl = "/libros/don_q.jpg",
                             Nombre = "Don Quijote de la Mancha",
                             Precio = 459m,
                             Stock = 3
@@ -320,10 +320,10 @@ namespace AureaApi.Migrations
                             Id = 2,
                             Activo = true,
                             CategoriaId = 1,
-                            Descripcion = "Una historia de encuentros, malentendidos y convenciones sociales.",
+                            Descripcion = "La historia de una joven institutriz de espíritu libre en Thornfield Hall.",
                             FechaAlta = new DateOnly(2026, 11, 29),
-                            ImagenUrl = "",
-                            Nombre = "Orgullo y prejuicio",
+                            ImagenUrl = "/libros/jane.jpg",
+                            Nombre = "Jane Eyre",
                             Precio = 329m,
                             Stock = 8
                         },
@@ -334,7 +334,7 @@ namespace AureaApi.Migrations
                             CategoriaId = 2,
                             Descripcion = "El largo regreso de Odiseo a Ítaca.",
                             FechaAlta = new DateOnly(2026, 11, 29),
-                            ImagenUrl = "",
+                            ImagenUrl = "/libros/odisea.jpg",
                             Nombre = "La Odisea",
                             Precio = 289m,
                             Stock = 4
@@ -343,11 +343,11 @@ namespace AureaApi.Migrations
                         {
                             Id = 4,
                             Activo = true,
-                            CategoriaId = 2,
-                            Descripcion = "El capitán Ahab persigue a la gran ballena blanca.",
+                            CategoriaId = 3,
+                            Descripcion = "Un joven conserva su belleza mientras un retrato oculto envejece por él.",
                             FechaAlta = new DateOnly(2026, 11, 29),
-                            ImagenUrl = "",
-                            Nombre = "Moby Dick",
+                            ImagenUrl = "/libros/dorian.jpg",
+                            Nombre = "El retrato de Dorian Gray",
                             Precio = 349m,
                             Stock = 7
                         },
@@ -358,7 +358,7 @@ namespace AureaApi.Migrations
                             CategoriaId = 3,
                             Descripcion = "Una novela sobre la creación, la responsabilidad y la soledad.",
                             FechaAlta = new DateOnly(2026, 11, 29),
-                            ImagenUrl = "",
+                            ImagenUrl = "/libros/frank.jpg",
                             Nombre = "Frankenstein",
                             Precio = 259m,
                             Stock = 0
@@ -370,7 +370,7 @@ namespace AureaApi.Migrations
                             CategoriaId = 2,
                             Descripcion = "Una historia de traición, paciencia y venganza.",
                             FechaAlta = new DateOnly(2026, 11, 29),
-                            ImagenUrl = "",
+                            ImagenUrl = "/libros/conde.jpg",
                             Nombre = "El conde de Montecristo",
                             Precio = 529m,
                             Stock = 6
@@ -382,7 +382,7 @@ namespace AureaApi.Migrations
                             CategoriaId = 1,
                             Descripcion = "Un viaje por la culpa, la conciencia y la redención.",
                             FechaAlta = new DateOnly(2026, 11, 29),
-                            ImagenUrl = "",
+                            ImagenUrl = "/libros/crimen.jpg",
                             Nombre = "Crimen y castigo",
                             Precio = 399m,
                             Stock = 9
@@ -394,7 +394,7 @@ namespace AureaApi.Migrations
                             CategoriaId = 3,
                             Descripcion = "La novela gótica que dio forma al mito del vampiro.",
                             FechaAlta = new DateOnly(2026, 11, 29),
-                            ImagenUrl = "",
+                            ImagenUrl = "/libros/dracula.jpg",
                             Nombre = "Drácula",
                             Precio = 279m,
                             Stock = 5

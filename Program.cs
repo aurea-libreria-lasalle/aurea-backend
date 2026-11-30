@@ -100,6 +100,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// Sirve las portadas de los libros almacenadas en wwwroot/libros
+app.UseStaticFiles();
+
 app.UseHttpsRedirection();
 
 //ACTIVAR POLITICA DEL CORS
