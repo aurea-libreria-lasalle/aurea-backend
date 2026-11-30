@@ -1,3 +1,7 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+
 using AureaApi.Data;
 using AureaApi.Repositories;
 using AureaApi.Services;
@@ -39,6 +43,29 @@ builder.Services.AddCors(opciones =>
                 .AllowAnyMethod());
 });
 
+//JWT
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Configura Jwt:Key en User Secrets.");
+
+//DECIRLE A LA APICOMOR EVIAR EL JWT
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(opciones =>
+    {
+        opciones.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services.AddAuthorization();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -52,6 +79,9 @@ app.UseHttpsRedirection();
 
 //ACTIVAR POLITICA DEL CORS 
 app.UseCors("PermitirFront");
+
+//ACTIVAR JWT
+app.UseAuthentication();
 
 app.UseAuthorization();
 
