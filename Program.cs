@@ -1,11 +1,13 @@
 using AureaApi.Data;
 using AureaApi.Repositories;
 using AureaApi.Services;
+using AureaApi.Filters;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(opciones => opciones.Filters.Add<BusinessExceptionFilter>());
+builder.Services.AddProblemDetails();
 
 var cadenaSql = builder.Configuration.GetConnectionString("SqlServerConnection")
     ?? throw new InvalidOperationException("Configura ConnectionStrings:SqlServerConnection en User Secrets.");
