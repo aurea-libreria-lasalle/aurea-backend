@@ -129,7 +129,7 @@ Los errores salen en formato ProblemDetails (`title`, `status`, `detail`). Códi
 
 | Integrante | GitHub | Parte del backend |
 |---|---|---|
-| Diego | [@diegovillamar2277-prog](https://github.com/diegovillamar2277-prog) | B4 · seguridad: JWT, TokenService, CORS, Swagger, Postman, README |
-| Frida | [@fridaramos5521-cmd](https://github.com/fridaramos5521-cmd) | B2 · AppDbContext, migraciones, semilla |
-| Pame | [@pameplaglz](https://github.com/pameplaglz) | B3 · DTOs, controllers, filtro de errores |
-| Roy | [@AtomycThe](https://github.com/AtomycThe) | B1 · modelos, repositories, services y reglas de negocio |
+| Diego Villamar | [@diegovillamar2277-prog](https://github.com/diegovillamar2277-prog) | B4 · seguridad: JWT, TokenService, CORS, Swagger, Postman, README |
+| Frida Ramos | [@fridaramos5521-cmd](https://github.com/fridaramos5521-cmd) | B2 · AppDbContext, migraciones, semilla |
+| Pame Aguirre | [@pameplaglz](https://github.com/pameplaglz) | B3 · DTOs, controllers, filtro de errores |
+| Rodolfo Sandoval (Roy) | [@AtomycThe](https://github.com/AtomycThe) | B1 · modelos, repositories, services y reglas de negocio |
