@@ -49,7 +49,7 @@ builder.Services.AddCors(opciones =>
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Configura Jwt:Key en User Secrets.");
 
-//DECIRLE A LA APICOMOR EVIAR EL JWT
+//DECIRLE A LA API COMO ENVIAR EL JWT
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opciones =>
     {
