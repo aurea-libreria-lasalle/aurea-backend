@@ -46,6 +46,9 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+// Sirve las portadas de los libros almacenadas en wwwroot/libros
+app.UseStaticFiles();
+
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
