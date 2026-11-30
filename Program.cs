@@ -30,6 +30,15 @@ builder.Services.AddScoped<IPedidoService, PedidoService>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
+//CORS
+builder.Services.AddCors(opciones =>
+{
+    opciones.AddPolicy("PermitirFront", politica =>
+        politica.WithOrigins("http://localhost:5173")
+                .AllowAnyHeader()
+                .AllowAnyMethod());
+});
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -40,6 +49,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+//ACTIVAR POLITICA DEL CORS 
+app.UseCors("PermitirFront");
 
 app.UseAuthorization();
 
