@@ -1,17 +1,19 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 
 using AureaApi.Data;
+using AureaApi.Filters;
+using AureaApi.Models;
 using AureaApi.Repositories;
 using AureaApi.Services;
-using AureaApi.Filters;
-using Microsoft.EntityFrameworkCore;
-
-using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// BusinessExceptionFilter convierte los errores de negocio de los services en 400/401/404/409
 builder.Services.AddControllers(opciones => opciones.Filters.Add<BusinessExceptionFilter>());
 builder.Services.AddProblemDetails();
 
@@ -20,21 +22,25 @@ var cadenaSql = builder.Configuration.GetConnectionString("SqlServerConnection")
 
 builder.Services.AddDbContext<AppDbContext>(opciones => opciones.UseSqlServer(cadenaSql));
 
-//Repository
-builder.Services.AddScoped<ICarritoRepository, CarritoSQLRepository>();
-builder.Services.AddScoped<ICategoriaRepository, CategoriaSQLRepository>();
-builder.Services.AddScoped<IDireccionRepository, DireccionSQLRepository>();
-builder.Services.AddScoped<IPedidoRepository, PedidoSQLRepository>();
-builder.Services.AddScoped<IProductoRepository, ProductoSQLRepository>();
-builder.Services.AddScoped<IUsuarioRepository, UsuarioSQLRepository>();
+// Repositories (datos) y Services (reglas). Scoped: uno por petición, igual que el AppDbContext,
+// así todos comparten la misma conexión y la transacción del checkout los cubre a todos
+builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
+builder.Services.AddScoped<IDireccionRepository, DireccionRepository>();
+builder.Services.AddScoped<ICarritoRepository, CarritoRepository>();
+builder.Services.AddScoped<IPedidoRepository, PedidoRepository>();
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 
-//Services
-builder.Services.AddScoped<ICarritoService, CarritoService>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
-builder.Services.AddScoped<IDireccionService, DireccionService>();
-builder.Services.AddScoped<IPedidoService, PedidoService>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
-builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<IDireccionService, DireccionService>();
+builder.Services.AddScoped<ICarritoService, CarritoService>();
+builder.Services.AddScoped<IPedidoService, PedidoService>();
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
+// AuthService ya existe, pero necesita ITokenService (B4). Se activan cuando exista TokenService:
+// builder.Services.AddScoped<ITokenService, TokenService>();
+// builder.Services.AddScoped<IAuthService, AuthService>();
 
 //CORS
 builder.Services.AddCors(opciones =>
@@ -49,7 +55,7 @@ builder.Services.AddCors(opciones =>
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Configura Jwt:Key en User Secrets.");
 
-//DECIRLE A LA API COMO ENVIAR EL JWT
+//DECIRLE A LA API CÓMO REVISAR EL JWT
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opciones =>
     {
@@ -96,7 +102,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-//ACTIVAR POLITICA DEL CORS 
+//ACTIVAR POLITICA DEL CORS
 app.UseCors("PermitirFront");
 
 //ACTIVAR JWT
