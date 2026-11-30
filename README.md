@@ -46,7 +46,7 @@ dotnet ef database update
 
 Aplica las migraciones de `Migrations/` y crea la base con datos semilla: un administrador, 3 categorías y 8 libros.
 
-Usuario administrador de la semilla: `admin@aurea.local` — contraseña: [PENDIENTE: el equipo decide si se documenta la contraseña]
+Usuario administrador de la semilla: `admin@aurea.local`. Su contraseña no se documenta en el repositorio; pídesela al equipo.
 
 ## Cómo correr
 
