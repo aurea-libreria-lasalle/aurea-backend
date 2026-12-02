@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Áurea API",
-    "description": "Colección de pruebas de la API de Áurea.\n\n1. Corre la API con `dotnet run --launch-profile http`.\n2. Llena la variable `adminPassword` (contraseña del admin de la semilla).\n3. Run collection: las carpetas van en orden y cada petición guarda en variables lo que necesita la siguiente (token, ids).",
+    "description": "Colección de pruebas de la API de Áurea.\n\n1. Corre la API con `dotnet run --launch-profile http` (todas las peticiones usan http://localhost:5004/api).\n2. Llena la variable `adminPassword` (contraseña del admin de la semilla).\n3. Run collection: las carpetas van en orden y cada petición guarda en variables lo que necesita la siguiente (token, ids).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -15,10 +15,6 @@
     ]
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:5004/api"
-    },
     {
       "key": "token",
       "value": ""
@@ -53,6 +49,10 @@
     },
     {
       "key": "pedidoId",
+      "value": ""
+    },
+    {
+      "key": "productoId",
       "value": ""
     }
   ],
@@ -92,11 +92,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/registro",
+              "raw": "http://localhost:5004/api/auth/registro",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "auth",
                 "registro"
               ]
@@ -137,11 +140,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/registro",
+              "raw": "http://localhost:5004/api/auth/registro",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "auth",
                 "registro"
               ]
@@ -182,11 +188,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/login",
+              "raw": "http://localhost:5004/api/auth/login",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "auth",
                 "login"
               ]
@@ -229,11 +238,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/login",
+              "raw": "http://localhost:5004/api/auth/login",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "auth",
                 "login"
               ]
@@ -269,11 +281,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/auth/perfil",
+              "raw": "http://localhost:5004/api/auth/perfil",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "auth",
                 "perfil"
               ]
@@ -302,11 +317,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/perfil",
+              "raw": "http://localhost:5004/api/auth/perfil",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "auth",
                 "perfil"
               ]
@@ -339,11 +357,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/auth/perfil",
+              "raw": "http://localhost:5004/api/auth/perfil",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "auth",
                 "perfil"
               ]
@@ -375,11 +396,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/categorias",
+              "raw": "http://localhost:5004/api/categorias",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "categorias"
               ]
             },
@@ -396,7 +420,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                  "pm.test(\"Responde 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "// Elige un libro con stock suficiente para las pruebas del carrito",
+                  "const libro = pm.response.json().find(p => p.stock >= 3);",
+                  "pm.test(\"Hay un libro con stock para probar\", () => pm.expect(libro, \"Ningún libro tiene 3 o más piezas; sube el stock desde el panel de admin\").to.exist);",
+                  "pm.collectionVariables.set(\"productoId\", libro ? libro.id : 0);"
                 ]
               }
             }
@@ -405,11 +433,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/productos",
+              "raw": "http://localhost:5004/api/productos",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "productos"
               ]
             },
@@ -435,11 +466,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/productos?categoriaId=1&buscar=quijote",
+              "raw": "http://localhost:5004/api/productos?categoriaId=1&buscar=quijote",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "productos"
               ],
               "query": [
@@ -475,13 +509,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/productos/2",
+              "raw": "http://localhost:5004/api/productos/{{productoId}}",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "productos",
-                "2"
+                "{{productoId}}"
               ]
             },
             "auth": {
@@ -506,11 +543,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/productos/9999",
+              "raw": "http://localhost:5004/api/productos/9999",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "productos",
                 "9999"
               ]
@@ -548,11 +588,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/direcciones",
+              "raw": "http://localhost:5004/api/direcciones",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "direcciones"
               ]
             },
@@ -584,11 +627,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/direcciones",
+              "raw": "http://localhost:5004/api/direcciones",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "direcciones"
               ]
             }
@@ -616,11 +662,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/direcciones",
+              "raw": "http://localhost:5004/api/direcciones",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "direcciones"
               ]
             },
@@ -663,18 +712,21 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/carrito/items",
+              "raw": "http://localhost:5004/api/carrito/items",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "carrito",
                 "items"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"productoId\": 2,\n  \"cantidad\": 1\n}",
+              "raw": "{\n  \"productoId\": {{productoId}},\n  \"cantidad\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -703,11 +755,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/carrito",
+              "raw": "http://localhost:5004/api/carrito",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "carrito"
               ]
             }
@@ -735,11 +790,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/carrito/items/{{itemId}}",
+              "raw": "http://localhost:5004/api/carrito/items/{{itemId}}",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "carrito",
                 "items",
                 "{{itemId}}"
@@ -778,11 +836,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/carrito/items/{{itemId}}",
+              "raw": "http://localhost:5004/api/carrito/items/{{itemId}}",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "carrito",
                 "items",
                 "{{itemId}}"
@@ -827,11 +888,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/pedidos",
+              "raw": "http://localhost:5004/api/pedidos",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "pedidos"
               ]
             },
@@ -864,11 +928,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/carrito",
+              "raw": "http://localhost:5004/api/carrito",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "carrito"
               ]
             }
@@ -891,11 +958,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/pedidos",
+              "raw": "http://localhost:5004/api/pedidos",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "pedidos"
               ]
             }
@@ -918,11 +988,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}",
+              "raw": "http://localhost:5004/api/pedidos/{{pedidoId}}",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "pedidos",
                 "{{pedidoId}}"
               ]
@@ -951,11 +1024,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/admin/pedidos",
+              "raw": "http://localhost:5004/api/admin/pedidos",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "admin",
                 "pedidos"
               ]
@@ -985,11 +1061,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/login",
+              "raw": "http://localhost:5004/api/auth/login",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "auth",
                 "login"
               ]
@@ -1025,11 +1104,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/admin/pedidos?estado=Pendiente",
+              "raw": "http://localhost:5004/api/admin/pedidos?estado=Pendiente",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "admin",
                 "pedidos"
               ],
@@ -1074,11 +1156,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/admin/pedidos/{{pedidoId}}/estado",
+              "raw": "http://localhost:5004/api/admin/pedidos/{{pedidoId}}/estado",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "admin",
                 "pedidos",
                 "{{pedidoId}}",
@@ -1123,11 +1208,14 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/cancelar",
+              "raw": "http://localhost:5004/api/pedidos/{{pedidoId}}/cancelar",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "pedidos",
                 "{{pedidoId}}",
                 "cancelar"
@@ -1152,11 +1240,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/admin/resumen",
+              "raw": "http://localhost:5004/api/admin/resumen",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "5004",
               "path": [
+                "api",
                 "admin",
                 "resumen"
               ]
